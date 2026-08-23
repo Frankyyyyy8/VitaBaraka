@@ -567,6 +567,16 @@ select {
   height: 48px;
   flex-basis: 48px;
 }
+
+.topbar .avatar {
+  overflow: hidden;
+}
+.topbar .avatar img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
 /* Admin design system: shared tokens and responsive rules keep all server-rendered pages visually consistent. */
 .stats-six {
   grid-template-columns: repeat(3, minmax(0, 1fr));

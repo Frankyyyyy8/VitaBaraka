@@ -34,10 +34,12 @@ class AdminController {
 
   public logout = (_req: Request, res: Response) => res.clearCookie("accessToken", this.cookieOptions).redirect("/admin/login");
 
-  public verifyAdmin = (req: Request, res: Response, next: NextFunction) => {
+  public verifyAdmin = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const member = this.authService.checkAuth(req.cookies?.accessToken || "");
+      const tokenMember = this.authService.checkAuth(req.cookies?.accessToken || "");
+      const member = await this.memberService.getMemberDetail(tokenMember._id);
       if (member.memberType !== MemberType.ADMIN) throw new Error(Message.FORBIDDEN);
+      // Use the current database record so profile changes appear without a new JWT.
       res.locals.admin = member;
       next();
     } catch {

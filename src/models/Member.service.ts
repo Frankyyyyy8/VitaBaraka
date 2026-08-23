@@ -5,6 +5,7 @@ import AppError, { HttpCode, Message } from "../libs/Errors";
 import { MemberStatus } from "../libs/enums/member.enum";
 
 export interface MemberInput { memberNick: string; memberPhone: string; memberPassword: string; memberAddress?: string }
+export interface ProfileInput { memberNick?: string; memberPhone?: string; memberAddress?: string }
 
 class MemberService {
   async signup(input: MemberInput) {
@@ -44,14 +45,60 @@ class MemberService {
     return member;
   }
 
-  async updateMember(id: string, input: Record<string, unknown>) {
-    // Whitelisting prevents users from promoting themselves or changing points/status.
-    const allowed = ["memberNick", "memberPhone", "memberAddress", "memberImage"];
-    const update = Object.fromEntries(Object.entries(input).filter(([key]) => allowed.includes(key)));
-    // `new` returns the updated record; `runValidators` applies schema rules to updates.
-    const member = await MemberModel.findByIdAndUpdate(id, update, { new: true, runValidators: true });
+  async updateProfile(id: string, input: ProfileInput, memberImage?: string) {
+    // Build the update explicitly so role, status, points, and image paths cannot be forged.
+    const update: ProfileInput & { memberImage?: string } = {};
+    if (input.memberNick !== undefined) update.memberNick = String(input.memberNick).trim();
+    if (input.memberPhone !== undefined) update.memberPhone = String(input.memberPhone).trim();
+    if (input.memberAddress !== undefined) update.memberAddress = String(input.memberAddress).trim();
+    if (memberImage !== undefined) update.memberImage = memberImage;
+
+    if (
+      (input.memberNick !== undefined && !update.memberNick) ||
+      (input.memberPhone !== undefined && !update.memberPhone)
+    )
+      throw new AppError(HttpCode.BAD_REQUEST, Message.PROFILE_DETAILS_REQUIRED);
+    if ((update.memberAddress?.length || 0) > 300)
+      throw new AppError(HttpCode.BAD_REQUEST, Message.PROFILE_ADDRESS_TOO_LONG);
+
+    try {
+      const member = await MemberModel.findByIdAndUpdate(id, update, {
+        new: true,
+        runValidators: true,
+      });
+      if (!member) throw new AppError(HttpCode.NOT_FOUND, Message.MEMBER_NOT_FOUND);
+      return member;
+    } catch (error) {
+      if ((error as { code?: number }).code === 11000)
+        throw new AppError(HttpCode.CONFLICT, Message.MEMBER_IDENTITY_IN_USE);
+      throw error;
+    }
+  }
+
+  async removeProfileImage(id: string) {
+    const member = await MemberModel.findByIdAndUpdate(
+      id,
+      { memberImage: "" },
+      { new: true },
+    );
     if (!member) throw new AppError(HttpCode.NOT_FOUND, Message.MEMBER_NOT_FOUND);
     return member;
+  }
+
+  async changePassword(id: string, currentPassword: string, newPassword: string) {
+    if (!newPassword || newPassword.length < 8)
+      throw new AppError(HttpCode.BAD_REQUEST, Message.NEW_PASSWORD_TOO_SHORT);
+
+    const member = await MemberModel.findById(id).select("+memberPassword");
+    if (!member) throw new AppError(HttpCode.NOT_FOUND, Message.MEMBER_NOT_FOUND);
+    if (!(await bcrypt.compare(currentPassword || "", member.memberPassword)))
+      throw new AppError(HttpCode.UNAUTHORIZED, Message.CURRENT_PASSWORD_INCORRECT);
+    if (await bcrypt.compare(newPassword, member.memberPassword))
+      throw new AppError(HttpCode.BAD_REQUEST, Message.NEW_PASSWORD_MUST_DIFFER);
+
+    member.memberPassword = await bcrypt.hash(newPassword, 12);
+    await member.save();
+    return { message: Message.PASSWORD_UPDATED };
   }
 }
 export default MemberService;

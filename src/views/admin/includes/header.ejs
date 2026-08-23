@@ -33,6 +33,12 @@
     <header class="topbar">
       <button class="mobile-menu" onclick="document.body.classList.toggle('menu-open')">☰</button>
       <div><strong>Store administration</strong><small>Clear decisions, healthier operations.</small></div>
-      <div class="avatar"><%= admin.memberNick.slice(0,1).toUpperCase() %></div>
+      <div class="avatar">
+        <% if(admin.memberImage){ %>
+          <img src="<%= admin.memberImage %>" alt="<%= admin.memberNick %>">
+        <% } else { %>
+          <%= admin.memberNick.slice(0,1).toUpperCase() %>
+        <% } %>
+      </div>
     </header>
     <section class="content">
