@@ -1,5 +1,8 @@
 <%- include('includes/header',{page}) %>
-<div class="page-head"><div><span class="kicker">CATALOG STRUCTURE</span><h1>Categories</h1><p>Create clear collections and control which ones customers can browse.</p></div><div class="category-summary"><strong><%= categories.filter(category => category.active).length %></strong><span>active of <%= categories.length %></span></div></div>
+<div class="page-head">
+  <div><span class="kicker">CATALOG STRUCTURE</span><h1>Categories</h1><p>Create clear collections and control which ones customers can browse.</p></div>
+  <div class="category-summary"><strong><%= categories.filter(category => category.active).length %></strong><span>active of <%= categories.length %></span></div>
+</div>
 <div class="category-admin-grid">
   <form class="panel category-create" method="post" action="/admin/categories">
     <div class="category-form-heading"><span class="category-form-icon">＋</span><div><span class="kicker">NEW COLLECTION</span><h2>Add category</h2></div></div>
@@ -14,7 +17,20 @@
       <% categories.forEach(category=>{ %>
         <article>
           <div class="category-identity"><span class="category-monogram"><%= category.name.slice(0,1).toUpperCase() %></span><div><strong><%= category.name %></strong><small><%= category.description || 'No description added yet' %></small></div></div>
-          <div class="category-actions"><span class="status <%= category.active ? 'active' : 'inactive' %>"><i></i><%= category.active ? 'Active' : 'Inactive' %></span><form action="/admin/categories/<%= category.id %>/toggle" method="post"><input type="hidden" name="active" value="<%= !category.active %>"><button class="category-toggle"><%= category.active ? 'Deactivate' : 'Activate' %></button></form></div>
+          <div class="category-actions">
+            <span class="status <%= category.active ? 'active' : 'inactive' %>"><i></i><%= category.active ? 'Active' : 'Inactive' %></span>
+            <form
+              action="/admin/categories/<%= category.id %>/toggle"
+              method="post"
+              data-confirm
+              data-confirm-title="<%= category.active ? 'Deactivate category?' : 'Activate category?' %>"
+              data-confirm-message="<%= category.active ? 'Customers will no longer see this category.' : 'This category will become available to customers.' %>"
+              data-confirm-button="<%= category.active ? 'Deactivate' : 'Activate' %>"
+            >
+              <input type="hidden" name="active" value="<%= !category.active %>">
+              <button class="category-toggle"><%= category.active ? 'Deactivate' : 'Activate' %></button>
+            </form>
+          </div>
         </article>
       <% }) %>
       <% if(!categories.length){ %><div class="category-empty"><span>◇</span><h3>No categories yet</h3><p>Create your first category using the form.</p></div><% } %>

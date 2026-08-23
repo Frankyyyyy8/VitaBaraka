@@ -1,2 +1,33 @@
-<%- include('includes/header',{page}) %><div class="page-head"><div><span class="kicker">CATALOG</span><h1>Supplements</h1><p>Manage products, stock, prices, and availability.</p></div><a class="button primary" href="/admin/supplements/new">＋ Add supplement</a></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead><tbody><% supplements.forEach(item=>{ %><tr><td><div class="product-cell"><div class="mini-product">V</div><div><strong><%= item.name %></strong><small><%= item.brand %></small></div></div></td><td><%= item.category?.name || '—' %></td><td>$<%= item.price.toFixed(2) %></td><td><%= item.stock %></td><td><span class="status <%= item.status.toLowerCase().replaceAll('_','-') %>"><%= item.status %></span></td><td class="actions"><a href="/admin/supplements/<%= item.id %>/edit">Edit</a><form data-confirm="Deactivate this supplement?" action="/admin/supplements/<%= item.id %>/deactivate" method="post"><button>Deactivate</button></form></td></tr><% }) %></tbody></table></div></div><%- include('includes/footer') %>
-<%# Catalog table exposes edit and recoverable deactivate actions instead of deleting product history. %>
+<%- include('includes/header',{page}) %>
+<div class="page-head">
+  <div><span class="kicker">CATALOG</span><h1>Supplements</h1><p>Manage products, stock, prices, and availability.</p></div>
+  <a class="button primary" href="/admin/supplements/new">＋ Add supplement</a>
+</div>
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    <% supplements.forEach(item=>{ %>
+      <tr>
+        <td><div class="product-cell"><div class="mini-product">V</div><div><strong><%= item.name %></strong><small><%= item.brand %></small></div></div></td>
+        <td><%= item.category?.name || '—' %></td>
+        <td>$<%= item.price.toFixed(2) %></td>
+        <td><%= item.stock %></td>
+        <td><span class="status <%= item.status.toLowerCase().replaceAll('_','-') %>"><%= item.status %></span></td>
+        <td class="actions">
+          <a href="/admin/supplements/<%= item.id %>/edit">Edit</a>
+          <form
+            action="/admin/supplements/<%= item.id %>/deactivate"
+            method="post"
+            data-confirm
+            data-confirm-type="danger"
+            data-confirm-title="Deactivate supplement?"
+            data-confirm-message="Customers will no longer see it, but its history will be preserved."
+            data-confirm-button="Deactivate"
+          ><button>Deactivate</button></form>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table></div></div>
+<%- include('includes/footer') %>
+<%# Product deactivation is reversible and requires an explicit confirmation. %>

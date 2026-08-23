@@ -1,6 +1,31 @@
 <%- include('includes/header',{page}) %>
-<div class="page-head"><div><span class="kicker">CUSTOMER VOICE</span><h1>Reviews</h1><p>Monitor feedback and moderate inappropriate content.</p></div><span class="count-pill"><%= reviews.length %> total</span></div>
-<div class="panel"><div class="table-wrap"><table><thead><tr><th>Rating</th><th>Supplement</th><th>Member</th><th>Comment</th><th>Date</th><th></th></tr></thead><tbody>
-  <% reviews.forEach(review=>{ %><tr><td><span class="stars"><%= '★'.repeat(review.rating) %><%= '☆'.repeat(5-review.rating) %></span></td><td><strong><%= review.supplement?.name || 'Removed product' %></strong></td><td><%= review.member?.memberNick || 'Removed member' %></td><td class="comment-cell"><%= review.comment %></td><td><%= new Date(review.createdAt).toLocaleDateString() %></td><td><form data-confirm="Delete this review?" action="/admin/reviews/<%= review.id %>/delete" method="post"><button class="danger-link">Delete</button></form></td></tr><% }) %>
-</tbody></table></div></div>
+<div class="page-head">
+  <div><span class="kicker">CUSTOMER VOICE</span><h1>Reviews</h1><p>Monitor feedback and moderate inappropriate content.</p></div>
+  <span class="count-pill"><%= reviews.length %> total</span>
+</div>
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>Rating</th><th>Supplement</th><th>Member</th><th>Comment</th><th>Date</th><th></th></tr></thead>
+  <tbody>
+    <% reviews.forEach(review=>{ %>
+      <tr>
+        <td><span class="stars"><%= '★'.repeat(review.rating) %><%= '☆'.repeat(5-review.rating) %></span></td>
+        <td><strong><%= review.supplement?.name || 'Removed product' %></strong></td>
+        <td><%= review.member?.memberNick || 'Removed member' %></td>
+        <td class="comment-cell"><%= review.comment %></td>
+        <td><%= new Date(review.createdAt).toLocaleDateString() %></td>
+        <td>
+          <form
+            action="/admin/reviews/<%= review.id %>/delete"
+            method="post"
+            data-confirm
+            data-confirm-type="danger"
+            data-confirm-title="Delete review?"
+            data-confirm-message="This permanently removes the customer review and cannot be undone."
+            data-confirm-button="Delete review"
+          ><button class="danger-link">Delete</button></form>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table></div></div>
 <%- include('includes/footer') %>

@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>VitaBaraka Admin</title>
+  <link rel="stylesheet" href="/admin-vendor/sweetalert2/sweetalert2.min.css">
   <link rel="stylesheet" href="/admin-assets/admin.css">
 </head>
 <body>
@@ -18,7 +19,14 @@
       <a class="<%= page==='reviews'?'active':'' %>" href="/admin/reviews">☆ <span>Reviews</span></a>
       <a class="<%= page==='categories'?'active':'' %>" href="/admin/categories">◇ <span>Categories</span></a>
     </nav>
-    <form action="/admin/logout" method="post"><button class="logout">↪ <span>Sign out</span></button></form>
+    <form
+      action="/admin/logout"
+      method="post"
+      data-confirm
+      data-confirm-title="Sign out?"
+      data-confirm-message="You will need to sign in again to manage the store."
+      data-confirm-button="Sign out"
+    ><button class="logout">↪ <span>Sign out</span></button></form>
   </aside>
   <main class="main">
     <header class="topbar">

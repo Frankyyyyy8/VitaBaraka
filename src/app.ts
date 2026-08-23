@@ -35,6 +35,11 @@ app.use(
 // Expose uploaded files and backend-admin styles to browsers.
 app.use("/uploads", express.static(path.resolve("uploads")));
 app.use("/admin-assets", express.static(path.resolve("src/public/admin")));
+// Serve the installed SweetAlert2 browser bundle to the server-rendered admin studio.
+app.use(
+  "/admin-vendor/sweetalert2",
+  express.static(path.resolve("node_modules/sweetalert2/dist")),
+);
 // EJS renders the server-side admin pages, similar to the Burak backend.
 app.set("views", path.resolve("src/views"));
 app.set("view engine", "ejs");
