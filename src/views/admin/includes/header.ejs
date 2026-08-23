@@ -5,12 +5,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>VitaBaraka Admin</title>
+  <link rel="icon" type="image/svg+xml" href="/admin-assets/vitabaraka-logo.svg">
   <link rel="stylesheet" href="/admin-vendor/sweetalert2/sweetalert2.min.css">
   <link rel="stylesheet" href="/admin-assets/admin.css">
 </head>
 <body>
   <aside class="sidebar">
-    <a class="brand" href="/admin/dashboard"><span>♧</span><div>VitaBaraka<small>ADMIN STUDIO</small></div></a>
+    <a class="brand" href="/admin/dashboard" aria-label="VitaBaraka admin dashboard"><img class="brand-logo" src="/admin-assets/vitabaraka-logo.svg" alt=""><div>VitaBaraka<small>ADMIN STUDIO</small></div></a>
     <nav>
       <a class="<%= page==='dashboard'?'active':'' %>" href="/admin/dashboard">▦ <span>Dashboard</span></a>
       <a class="<%= page==='supplements'?'active':'' %>" href="/admin/supplements">◒ <span>Supplements</span></a>

@@ -1,2 +1,39 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Login | VitaBaraka</title><link rel="stylesheet" href="/admin-assets/admin.css"></head><body class="login-page"><section class="login-art"><div class="art-copy"><span class="kicker">VITABARAKA ADMIN</span><h1>Better nutrition,<br><em>beautifully managed.</em></h1><p>A calm workspace for supplements, members, and orders.</p></div><div class="bottle"><span>VITA</span><small>daily wellness</small></div></section><section class="login-panel"><form class="login-card" method="post" action="/admin/login"><a class="brand dark" href="/"><span>♧</span><div>VitaBaraka<small>BETTER LIVING</small></div></a><div><span class="kicker">SECURE ACCESS</span><h2>Welcome back</h2><p>Sign in with your administrator account.</p></div><% if(error){ %><div class="alert"><%= error %></div><% } %><label>Nickname<input name="memberNick" required autocomplete="username" placeholder="Your admin nickname"></label><label>Password<input type="password" name="memberPassword" required autocomplete="current-password" placeholder="••••••••"></label><button class="primary" type="submit">Sign in to dashboard</button><small class="muted">Only accounts with the ADMIN role can continue.</small></form></section></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Login | VitaBaraka</title>
+  <link rel="icon" type="image/svg+xml" href="/admin-assets/vitabaraka-logo.svg">
+  <link rel="stylesheet" href="/admin-assets/admin.css">
+</head>
+<body class="login-page">
+  <section class="login-art">
+    <div class="art-copy">
+      <span class="kicker">VITABARAKA ADMIN</span>
+      <h1>Better nutrition,<br><em>beautifully managed.</em></h1>
+      <p>A calm workspace for supplements, members, and orders.</p>
+    </div>
+    <div class="bottle"><span>VITA</span><small>daily wellness</small></div>
+  </section>
+  <section class="login-panel">
+    <form class="login-card" method="post" action="/admin/login">
+      <a class="brand dark" href="/" aria-label="Visit the VitaBaraka storefront">
+        <img class="brand-logo brand-logo-login" src="/admin-assets/vitabaraka-logo.svg" alt="">
+        <div>VitaBaraka<small>BETTER LIVING</small></div>
+      </a>
+      <div>
+        <span class="kicker">SECURE ACCESS</span>
+        <h2>Welcome back</h2>
+        <p>Sign in with your administrator account.</p>
+      </div>
+      <% if(error){ %><div class="alert"><%= error %></div><% } %>
+      <label>Nickname<input name="memberNick" required autocomplete="username" placeholder="Your admin nickname"></label>
+      <label>Password<input type="password" name="memberPassword" required autocomplete="current-password" placeholder="••••••••"></label>
+      <button class="primary" type="submit">Sign in to dashboard</button>
+      <small class="muted">Only accounts with the ADMIN role can continue.</small>
+    </form>
+  </section>
+</body>
+</html>
 <%# Server-rendered admin login posts credentials to the protected admin session flow. %>
