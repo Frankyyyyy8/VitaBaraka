@@ -1,0 +1,24 @@
+<%- include('includes/header',{page}) %>
+<div class="page-head"><div><span class="kicker">CATALOG STRUCTURE</span><h1>Categories</h1><p>Create clear collections and control which ones customers can browse.</p></div><div class="category-summary"><strong><%= categories.filter(category => category.active).length %></strong><span>active of <%= categories.length %></span></div></div>
+<div class="category-admin-grid">
+  <form class="panel category-create" method="post" action="/admin/categories">
+    <div class="category-form-heading"><span class="category-form-icon">＋</span><div><span class="kicker">NEW COLLECTION</span><h2>Add category</h2></div></div>
+    <p class="category-form-copy">Use a short, customer-friendly name. The category becomes available immediately in the supplement editor.</p>
+    <label>Category name<input name="name" required maxlength="80" placeholder="e.g. Daily Wellness" autocomplete="off"><small>Keep it concise and distinct.</small></label>
+    <label>Description <span class="optional">Optional</span><textarea name="description" rows="5" maxlength="300" placeholder="Explain what belongs in this category"></textarea><small>Visible to administrators for organization.</small></label>
+    <button class="primary category-submit" type="submit"><span>＋</span> Create category</button>
+  </form>
+  <section class="panel category-directory">
+    <div class="panel-head"><div><span class="kicker">DIRECTORY</span><h2>All categories</h2><p>Manage catalog visibility without deleting relationships.</p></div><span class="count-pill"><%= categories.length %> total</span></div>
+    <div class="category-list">
+      <% categories.forEach(category=>{ %>
+        <article>
+          <div class="category-identity"><span class="category-monogram"><%= category.name.slice(0,1).toUpperCase() %></span><div><strong><%= category.name %></strong><small><%= category.description || 'No description added yet' %></small></div></div>
+          <div class="category-actions"><span class="status <%= category.active ? 'active' : 'inactive' %>"><i></i><%= category.active ? 'Active' : 'Inactive' %></span><form action="/admin/categories/<%= category.id %>/toggle" method="post"><input type="hidden" name="active" value="<%= !category.active %>"><button class="category-toggle"><%= category.active ? 'Deactivate' : 'Activate' %></button></form></div>
+        </article>
+      <% }) %>
+      <% if(!categories.length){ %><div class="category-empty"><span>◇</span><h3>No categories yet</h3><p>Create your first category using the form.</p></div><% } %>
+    </div>
+  </section>
+</div>
+<%- include('includes/footer') %>

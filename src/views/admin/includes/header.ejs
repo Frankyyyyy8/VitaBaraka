@@ -1,0 +1,29 @@
+<%# Shared admin shell: navigation and identity remain consistent on every management screen. %>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VitaBaraka Admin</title>
+  <link rel="stylesheet" href="/admin-assets/admin.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/admin/dashboard"><span>♧</span><div>VitaBaraka<small>ADMIN STUDIO</small></div></a>
+    <nav>
+      <a class="<%= page==='dashboard'?'active':'' %>" href="/admin/dashboard">▦ <span>Dashboard</span></a>
+      <a class="<%= page==='supplements'?'active':'' %>" href="/admin/supplements">◒ <span>Supplements</span></a>
+      <a class="<%= page==='orders'?'active':'' %>" href="/admin/orders">▤ <span>Orders</span></a>
+      <a class="<%= page==='members'?'active':'' %>" href="/admin/members">◎ <span>Members</span></a>
+      <a class="<%= page==='reviews'?'active':'' %>" href="/admin/reviews">☆ <span>Reviews</span></a>
+      <a class="<%= page==='categories'?'active':'' %>" href="/admin/categories">◇ <span>Categories</span></a>
+    </nav>
+    <form action="/admin/logout" method="post"><button class="logout">↪ <span>Sign out</span></button></form>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <button class="mobile-menu" onclick="document.body.classList.toggle('menu-open')">☰</button>
+      <div><strong>Store administration</strong><small>Clear decisions, healthier operations.</small></div>
+      <div class="avatar"><%= admin.memberNick.slice(0,1).toUpperCase() %></div>
+    </header>
+    <section class="content">

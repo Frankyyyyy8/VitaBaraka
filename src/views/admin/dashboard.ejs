@@ -1,0 +1,27 @@
+<%- include('includes/header',{page}) %>
+<div class="page-head">
+  <div><span class="kicker">LIVE OVERVIEW</span><h1>Good day, <%= admin.memberNick %>.</h1><p>Your VitaBaraka operation at a glance.</p></div>
+  <a class="button primary" href="/admin/supplements/new">＋ Add supplement</a>
+</div>
+<div class="stats stats-six">
+  <article><span>Supplements</span><strong><%= stats.supplements %></strong><small><%= stats.lowStock %> low-stock items</small></article>
+  <article><span>Members</span><strong><%= stats.members %></strong><small>Registered community</small></article>
+  <article><span>Orders</span><strong><%= stats.orders %></strong><small><%= stats.pendingOrders %> awaiting action</small></article>
+  <article><span>Reviews</span><strong><%= stats.reviews %></strong><small>Customer feedback</small></article>
+  <article class="green"><span>Total revenue</span><strong>$<%= stats.revenue.toFixed(2) %></strong><small>Excluding cancelled</small></article>
+  <article class="gold"><span>This month</span><strong>$<%= stats.monthlyRevenue.toFixed(2) %></strong><small>Current month revenue</small></article>
+</div>
+<div class="dashboard-grid">
+  <div class="panel">
+    <div class="panel-head"><div><h2>Recent orders</h2><p>Latest customer activity</p></div><a href="/admin/orders">View all →</a></div>
+    <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody>
+      <% recentOrders.forEach(order=>{ %><tr><td><strong>#<%= order.id.slice(-8).toUpperCase() %></strong></td><td><%= order.member?.memberNick || 'Unknown' %></td><td><%= new Date(order.createdAt).toLocaleDateString() %></td><td>$<%= order.totalPrice.toFixed(2) %></td><td><span class="status <%= order.status.toLowerCase() %>"><%= order.status %></span></td></tr><% }) %>
+    </tbody></table></div>
+  </div>
+  <aside class="panel pulse-panel">
+    <div class="panel-head"><div><h2>Order pulse</h2><p>Fulfillment distribution</p></div></div>
+    <% orderMix.forEach(item=>{ %><div class="pulse-row"><span><i class="pulse-dot <%= String(item._id).toLowerCase() %>"></i><%= item._id %></span><strong><%= item.count %></strong></div><% }) %>
+    <% if(!orderMix.length){ %><p class="empty-copy">No orders have been created yet.</p><% } %>
+  </aside>
+</div>
+<%- include('includes/footer') %>
