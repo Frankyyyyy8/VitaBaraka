@@ -19,6 +19,7 @@
       <a class="<%= page==='members'?'active':'' %>" href="/admin/members">◎ <span>Members</span></a>
       <a class="<%= page==='reviews'?'active':'' %>" href="/admin/reviews">☆ <span>Reviews</span></a>
       <a class="<%= page==='categories'?'active':'' %>" href="/admin/categories">◇ <span>Categories</span></a>
+      <a class="<%= page==='profile'?'active':'' %>" href="/admin/profile">◉ <span>My Profile</span></a>
     </nav>
     <form
       action="/admin/logout"
@@ -33,12 +34,12 @@
     <header class="topbar">
       <button class="mobile-menu" onclick="document.body.classList.toggle('menu-open')">☰</button>
       <div><strong>Store administration</strong><small>Clear decisions, healthier operations.</small></div>
-      <div class="avatar">
+      <a class="avatar" href="/admin/profile" aria-label="Open my profile">
         <% if(admin.memberImage){ %>
           <img src="<%= admin.memberImage %>" alt="<%= admin.memberNick %>">
         <% } else { %>
           <%= admin.memberNick.slice(0,1).toUpperCase() %>
         <% } %>
-      </div>
+      </a>
     </header>
     <section class="content">

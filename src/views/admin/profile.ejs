@@ -1,0 +1,83 @@
+<%- include('includes/header',{page}) %>
+<div class="page-head admin-profile-head">
+  <div>
+    <span class="kicker">ADMINISTRATOR ACCOUNT</span>
+    <h1>My profile</h1>
+    <p>Manage your identity and security without leaving the admin studio.</p>
+  </div>
+  <span class="profile-role-badge"><%= admin.memberType %></span>
+</div>
+
+<% if(notice){ %>
+  <div class="profile-feedback success" role="status"><span>✓</span><%= notice %></div>
+<% } %>
+<% if(error){ %>
+  <div class="profile-feedback error" role="alert"><span>!</span><%= error %></div>
+<% } %>
+
+<div class="admin-profile-grid">
+  <aside class="panel admin-identity-card">
+    <div class="admin-profile-avatar">
+      <% if(admin.memberImage){ %>
+        <img src="<%= admin.memberImage %>" alt="<%= admin.memberNick %>">
+      <% } else { %>
+        <span><%= admin.memberNick.slice(0,1).toUpperCase() %></span>
+      <% } %>
+    </div>
+    <div class="admin-identity-copy">
+      <h2><%= admin.memberNick %></h2>
+      <p><%= admin.memberPhone %></p>
+    </div>
+    <% if(admin.memberImage){ %>
+      <form
+        action="/admin/profile/image/remove"
+        method="post"
+        data-confirm
+        data-confirm-type="danger"
+        data-confirm-title="Remove profile picture?"
+        data-confirm-message="Your nickname initial will be shown instead."
+        data-confirm-button="Remove picture"
+      >
+        <button class="button profile-remove-button" type="submit">Remove picture</button>
+      </form>
+    <% } %>
+    <div class="admin-account-facts">
+      <div><span>Role</span><strong><%= admin.memberType %></strong></div>
+      <div><span>Status</span><strong><%= admin.memberStatus %></strong></div>
+      <div><span>Points</span><strong><%= admin.memberPoints %></strong></div>
+      <div><span>Member since</span><strong><%= new Date(admin.createdAt).toLocaleDateString() %></strong></div>
+    </div>
+  </aside>
+
+  <div class="admin-profile-main">
+    <form class="panel admin-profile-form" action="/admin/profile" method="post" enctype="multipart/form-data">
+      <div class="profile-card-heading">
+        <div><span class="kicker">PROFILE</span><h2>Personal information</h2><p>Keep your administrator identity and contact details current.</p></div>
+      </div>
+      <div class="form-grid">
+        <label>Nickname<input name="memberNick" value="<%= form.memberNick %>" minlength="3" maxlength="60" required></label>
+        <label>Phone number<input name="memberPhone" value="<%= form.memberPhone %>" maxlength="30" required></label>
+        <label class="wide">Address<textarea name="memberAddress" rows="3" maxlength="300" placeholder="Your preferred address"><%= form.memberAddress || '' %></textarea><small>Maximum 300 characters.</small></label>
+        <label class="wide admin-profile-upload">
+          <span>Profile picture <small>Optional · JPEG, PNG, or WebP · maximum 2 MB</small></span>
+          <input type="file" name="memberImage" accept="image/jpeg,image/png,image/webp">
+        </label>
+      </div>
+      <div class="admin-profile-actions"><button class="primary" type="submit">Save profile</button></div>
+    </form>
+
+    <form class="panel admin-profile-form security" action="/admin/profile/password" method="post">
+      <div class="profile-card-heading">
+        <div><span class="kicker">SECURITY</span><h2>Change password</h2><p>Confirm your current password before choosing a new one.</p></div>
+      </div>
+      <div class="form-grid">
+        <label class="wide">Current password<input type="password" name="currentPassword" autocomplete="current-password" required></label>
+        <label>New password<input type="password" name="newPassword" minlength="8" autocomplete="new-password" required><small>At least 8 characters.</small></label>
+        <label>Confirm new password<input type="password" name="confirmPassword" minlength="8" autocomplete="new-password" required></label>
+      </div>
+      <div class="admin-profile-actions"><button class="button security-button" type="submit">Update password</button></div>
+    </form>
+  </div>
+</div>
+<%- include('includes/footer') %>
+<%# Admin profile forms reuse MemberService validation and remain protected by verifyAdmin. %>

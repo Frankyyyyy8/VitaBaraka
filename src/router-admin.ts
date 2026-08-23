@@ -2,6 +2,8 @@
 import { Router } from "express";
 import adminController from "./controllers/admin.controller";
 import uploader from "./libs/utils/uploader";
+import multer from "multer";
+import { Message } from "./libs/Errors";
 
 const routerAdmin = Router();
 routerAdmin.get("/login", adminController.loginPage);
@@ -10,6 +12,31 @@ routerAdmin.post("/logout", adminController.logout);
 routerAdmin.use(adminController.verifyAdmin);
 routerAdmin.get("/", (_req, res) => res.redirect("/admin/dashboard"));
 routerAdmin.get("/dashboard", adminController.dashboard);
+routerAdmin.get("/profile", adminController.profile);
+const profileImageUpload = uploader("members", {
+  maxFileSize: 2 * 1024 * 1024,
+  maxFiles: 1,
+}).single("memberImage");
+routerAdmin.post(
+  "/profile",
+  (req, res, next) =>
+    profileImageUpload(req, res, (error) => {
+      if (!error) return next();
+      const message =
+        error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE"
+          ? Message.IMAGE_TOO_LARGE
+          : error.message;
+      return res.status(400).render("admin/profile", {
+        page: "profile",
+        error: message,
+        notice: "",
+        form: res.locals.admin,
+      });
+    }),
+  adminController.updateProfile,
+);
+routerAdmin.post("/profile/image/remove", adminController.removeProfileImage);
+routerAdmin.post("/profile/password", adminController.changeProfilePassword);
 routerAdmin.get("/supplements", adminController.supplements);
 routerAdmin.get("/supplements/new", adminController.supplementForm);
 routerAdmin.get("/supplements/:id/edit", adminController.supplementForm);

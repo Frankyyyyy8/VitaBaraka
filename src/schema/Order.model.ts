@@ -12,6 +12,8 @@ const orderItemSchema = new Schema({
 const orderSchema = new Schema({
   member: { type: Schema.Types.ObjectId, ref: "Member", required: true },
   items: { type: [orderItemSchema], required: true },
+  subtotal: { type: Number, required: true, min: 0, default: 0 },
+  shippingPrice: { type: Number, required: true, min: 0, default: 0 },
   totalPrice: { type: Number, required: true, min: 0 },
   shippingAddress: { type: String, required: true, trim: true },
   status: { type: String, enum: OrderStatus, default: OrderStatus.PENDING },

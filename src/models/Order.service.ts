@@ -6,19 +6,40 @@ import AppError, { HttpCode, Message } from "../libs/Errors";
 import { OrderStatus } from "../libs/enums/order.enum";
 
 interface OrderInput { items?: Array<{ supplement: string; quantity: number }>; shippingAddress?: string }
+const FREE_DELIVERY_THRESHOLD = 75;
+const STANDARD_DELIVERY_FEE = 5;
 
 class OrderService {
   async create(memberId: string, input: OrderInput) {
     // An order is meaningless without at least one item and a delivery address.
     if (!input.items?.length || !input.shippingAddress) throw new AppError(HttpCode.BAD_REQUEST, Message.ORDER_DETAILS_REQUIRED);
+    const shippingAddress = input.shippingAddress.trim();
+    if (shippingAddress.length < 5 || shippingAddress.length > 300)
+      throw new AppError(HttpCode.BAD_REQUEST, Message.SHIPPING_ADDRESS_INVALID);
+    const invalidRequestedItem = input.items.find(
+      (item) => !Number.isInteger(item.quantity) || item.quantity < 1,
+    );
+    if (invalidRequestedItem)
+      throw new AppError(
+        HttpCode.BAD_REQUEST,
+        Message.INVALID_QUANTITY_OR_STOCK(invalidRequestedItem.supplement),
+      );
+    // Merge duplicate product IDs before validating and decrementing stock.
+    const requestedItems = Array.from(
+      input.items.reduce((items, item) => {
+        items.set(item.supplement, (items.get(item.supplement) || 0) + item.quantity);
+        return items;
+      }, new Map<string, number>()),
+      ([supplement, quantity]) => ({ supplement, quantity }),
+    );
     // Reject malformed IDs before sending them into a MongoDB query.
-    const ids = input.items.map((item) => item.supplement);
+    const ids = requestedItems.map((item) => item.supplement);
     if (ids.some((id) => !mongoose.isValidObjectId(id))) throw new AppError(HttpCode.BAD_REQUEST, Message.INVALID_SUPPLEMENT_ID);
     // Load trusted catalog records in one query; never trust prices sent by the browser.
     const products = await SupplementModel.find({ _id: { $in: ids }, status: "ACTIVE" });
     // A map provides quick product lookup while converting each requested cart item.
     const map = new Map(products.map((product) => [product.id, product]));
-    const items = input.items.map((requested) => {
+    const items = requestedItems.map((requested) => {
       const product = map.get(requested.supplement);
       if (!product || !Number.isInteger(requested.quantity) || requested.quantity < 1 || product.stock < requested.quantity)
         throw new AppError(HttpCode.BAD_REQUEST, Message.INVALID_QUANTITY_OR_STOCK(String(requested.supplement)));
@@ -32,8 +53,10 @@ class OrderService {
       if (!updated.modifiedCount) throw new AppError(HttpCode.CONFLICT, Message.STOCK_CHANGED(item.name));
     }
     // Calculate totals on the server to prevent price manipulation in browser tools.
-    const totalPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    return OrderModel.create({ member: memberId, items, totalPrice, shippingAddress: input.shippingAddress });
+    const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const shippingPrice = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : STANDARD_DELIVERY_FEE;
+    const totalPrice = subtotal + shippingPrice;
+    return OrderModel.create({ member: memberId, items, subtotal, shippingPrice, totalPrice, shippingAddress });
   }
 
   getMyOrders(memberId: string) { return OrderModel.find({ member: memberId }).sort({ createdAt: -1 }); }

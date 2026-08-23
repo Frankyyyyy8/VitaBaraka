@@ -12,6 +12,19 @@ interface UploadOptions {
 
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 
+/** Remove only files inside uploads/members; cleanup never overrides saved DB state. */
+export async function removeUploadedMemberImage(imagePath?: string) {
+  if (!imagePath?.startsWith("/uploads/members/")) return;
+  const memberUploadRoot = path.resolve("uploads", "members");
+  const filePath = path.resolve(memberUploadRoot, path.basename(imagePath));
+  if (path.dirname(filePath) !== memberUploadRoot) return;
+  try {
+    await fs.promises.unlink(filePath);
+  } catch {
+    // Missing or locked files can be cleaned later without breaking the profile.
+  }
+}
+
 export default function uploader(
   folder: "members" | "supplements",
   options: UploadOptions = {},

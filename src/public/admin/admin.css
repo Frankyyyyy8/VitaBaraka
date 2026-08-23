@@ -577,6 +577,184 @@ select {
   display: block;
   object-fit: cover;
 }
+.topbar a.avatar {
+  text-decoration: none;
+}
+
+/* Admin profile: identity, editable details, and security stay visually distinct. */
+.admin-profile-head {
+  align-items: center;
+}
+.profile-role-badge {
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: var(--sage);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.profile-feedback {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  padding: 14px 17px;
+  border: 1px solid;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.profile-feedback span {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.profile-feedback.success {
+  border-color: #c8e1d1;
+  background: #edf8f0;
+  color: #266444;
+}
+.profile-feedback.success span {
+  background: #d5ecdd;
+}
+.profile-feedback.error {
+  border-color: #edcccc;
+  background: #fff2f1;
+  color: #8a3434;
+}
+.profile-feedback.error span {
+  background: #f4d7d5;
+}
+.admin-profile-grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.8fr);
+  gap: 24px;
+  align-items: start;
+}
+.admin-identity-card {
+  position: sticky;
+  top: 106px;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.admin-profile-avatar {
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: var(--sage);
+  color: var(--green);
+  box-shadow: 0 14px 36px rgba(23, 76, 54, 0.17);
+  font: 400 38px "DM Serif Display";
+}
+.admin-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.admin-identity-copy h2 {
+  margin-bottom: 2px;
+}
+.profile-remove-button {
+  border: 0;
+  background: transparent;
+  color: #9a4848;
+  cursor: pointer;
+  font-weight: 700;
+}
+.admin-account-facts {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 13px;
+  text-align: left;
+}
+.admin-account-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.admin-account-facts span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.admin-account-facts strong {
+  color: var(--green);
+  font-size: 12px;
+  text-align: right;
+}
+.admin-profile-main {
+  display: grid;
+  gap: 24px;
+}
+.admin-profile-form {
+  padding: 30px;
+}
+.profile-card-heading {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.profile-card-heading h2 {
+  margin: 3px 0;
+}
+.admin-profile-upload {
+  padding: 18px;
+  border: 1px dashed #a8b9ae;
+  border-radius: 12px;
+  background: #f8faf8;
+}
+.admin-profile-upload > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin-profile-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.security-button {
+  border: 1px solid #b8cbbf;
+  background: #fff;
+  color: var(--green);
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .admin-profile-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-identity-card {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-profile-form,
+  .admin-identity-card {
+    padding: 22px;
+  }
+  .admin-profile-upload > span {
+    flex-direction: column;
+  }
+  .admin-profile-actions .button,
+  .admin-profile-actions .primary {
+    width: 100%;
+  }
+}
 /* Admin design system: shared tokens and responsive rules keep all server-rendered pages visually consistent. */
 .stats-six {
   grid-template-columns: repeat(3, minmax(0, 1fr));
