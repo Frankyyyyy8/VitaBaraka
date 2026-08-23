@@ -3,7 +3,7 @@ import { randomUUID } from "crypto";
 import fs from "fs";
 import path from "path";
 import multer from "multer";
-import AppError, { HttpCode } from "../Errors";
+import AppError, { HttpCode, Message } from "../Errors";
 
 export default function uploader(folder: "members" | "supplements") {
   const destination = path.resolve("uploads", folder);
@@ -19,6 +19,6 @@ export default function uploader(folder: "members" | "supplements") {
     fileFilter: (_req, file, callback) =>
       file.mimetype.startsWith("image/")
         ? callback(null, true)
-        : callback(new AppError(HttpCode.BAD_REQUEST, "Only image files are allowed")),
+        : callback(new AppError(HttpCode.BAD_REQUEST, Message.IMAGE_FILES_ONLY)),
   });
 }

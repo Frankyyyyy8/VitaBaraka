@@ -7,6 +7,7 @@ import { SupplementStatus } from "../libs/enums/supplement.enum";
 import AdminService from "../models/Admin.service";
 import AuthService from "../models/Auth.service";
 import MemberService from "../models/Member.service";
+import { Message } from "../libs/Errors";
 
 class AdminController {
   private readonly adminService = new AdminService();
@@ -24,10 +25,10 @@ class AdminController {
   public processLogin = async (req: Request, res: Response) => {
     try {
       const member = await this.memberService.login(req.body.memberNick, req.body.memberPassword);
-      if (member.memberType !== MemberType.ADMIN) return res.status(403).render("admin/login", { error: "This account does not have admin access." });
+      if (member.memberType !== MemberType.ADMIN) return res.status(403).render("admin/login", { error: Message.ADMIN_ACCOUNT_REQUIRED });
       return res.cookie("accessToken", this.authService.createToken(member as never), this.cookieOptions).redirect("/admin/dashboard");
     } catch (error) {
-      return res.status(401).render("admin/login", { error: error instanceof Error ? error.message : "Login failed" });
+      return res.status(401).render("admin/login", { error: error instanceof Error ? error.message : Message.LOGIN_FAILED });
     }
   };
 
@@ -36,7 +37,7 @@ class AdminController {
   public verifyAdmin = (req: Request, res: Response, next: NextFunction) => {
     try {
       const member = this.authService.checkAuth(req.cookies?.accessToken || "");
-      if (member.memberType !== MemberType.ADMIN) throw new Error("Forbidden");
+      if (member.memberType !== MemberType.ADMIN) throw new Error(Message.FORBIDDEN);
       res.locals.admin = member;
       next();
     } catch {

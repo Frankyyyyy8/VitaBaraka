@@ -1,7 +1,7 @@
 /** Route guards authenticate JWTs and optionally enforce administrator access. */
 import { NextFunction, Response } from "express";
 import AuthService from "../models/Auth.service";
-import AppError, { HttpCode } from "../libs/Errors";
+import AppError, { HttpCode, Message } from "../libs/Errors";
 import { ExtendedRequest } from "../libs/types/common";
 import { MemberType } from "../libs/enums/member.enum";
 
@@ -18,11 +18,14 @@ export function verifyAuth(
       : undefined;
     const token = req.cookies?.accessToken || headerToken;
     if (!token)
-      throw new AppError(HttpCode.UNAUTHORIZED, "Authentication required");
+      throw new AppError(
+        HttpCode.UNAUTHORIZED,
+        Message.AUTHENTICATION_REQUIRED,
+      );
     req.member = authService.checkAuth(token);
     next();
   } catch {
-    next(new AppError(HttpCode.UNAUTHORIZED, "Invalid or expired token"));
+    next(new AppError(HttpCode.UNAUTHORIZED, Message.INVALID_OR_EXPIRED_TOKEN));
   }
 }
 
@@ -32,6 +35,8 @@ export function requireAdmin(
   next: NextFunction,
 ): void {
   if (req.member?.memberType !== MemberType.ADMIN)
-    return next(new AppError(HttpCode.FORBIDDEN, "Admin access required"));
+    return next(
+      new AppError(HttpCode.FORBIDDEN, Message.ADMIN_ACCESS_REQUIRED),
+    );
   next();
 }

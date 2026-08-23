@@ -2,7 +2,7 @@
 import { FilterQuery, Types } from "mongoose";
 import SupplementModel from "../schema/Supplement.model";
 import CategoryModel from "../schema/Category.model";
-import AppError, { HttpCode } from "../libs/Errors";
+import AppError, { HttpCode, Message } from "../libs/Errors";
 import { SupplementStatus } from "../libs/enums/supplement.enum";
 
 interface Inquiry { page?: string; limit?: string; search?: string; category?: string; minPrice?: string; maxPrice?: string; halal?: string; sort?: string }
@@ -34,16 +34,16 @@ class SupplementService {
 
   async getSupplement(id: string) {
     // Validate IDs to return a helpful 400 rather than a Mongoose cast error.
-    if (!Types.ObjectId.isValid(id)) throw new AppError(HttpCode.BAD_REQUEST, "Invalid supplement ID");
+    if (!Types.ObjectId.isValid(id)) throw new AppError(HttpCode.BAD_REQUEST, Message.INVALID_SUPPLEMENT_ID);
     // Increment views and return the updated document in one database operation.
     const item = await SupplementModel.findOneAndUpdate({ _id: id, status: SupplementStatus.ACTIVE }, { $inc: { views: 1 } }, { new: true }).populate("category", "name");
-    if (!item) throw new AppError(HttpCode.NOT_FOUND, "Supplement not found");
+    if (!item) throw new AppError(HttpCode.NOT_FOUND, Message.SUPPLEMENT_NOT_FOUND);
     return item;
   }
   async create(input: Record<string, unknown>) { return SupplementModel.create(input); }
   async update(id: string, input: Record<string, unknown>) {
     const item = await SupplementModel.findByIdAndUpdate(id, input, { new: true, runValidators: true });
-    if (!item) throw new AppError(HttpCode.NOT_FOUND, "Supplement not found");
+    if (!item) throw new AppError(HttpCode.NOT_FOUND, Message.SUPPLEMENT_NOT_FOUND);
     return item;
   }
   // Soft deletion preserves order history and lets an administrator restore a product later.

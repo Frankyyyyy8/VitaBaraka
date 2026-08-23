@@ -1,8 +1,55 @@
 /** Shared error types let every controller produce predictable API responses. */
-export enum HttpCode { OK = 200, CREATED = 201, BAD_REQUEST = 400, UNAUTHORIZED = 401, FORBIDDEN = 403, NOT_FOUND = 404, CONFLICT = 409, INTERNAL_SERVER_ERROR = 500 }
+export enum HttpCode {
+  OK = 200,
+  CREATED = 201,
+  BAD_REQUEST = 400,
+  UNAUTHORIZED = 401,
+  FORBIDDEN = 403,
+  NOT_FOUND = 404,
+  CONFLICT = 409,
+  INTERNAL_SERVER_ERROR = 500,
+}
+
+/** Centralized messages keep API responses consistent and easy to maintain. */
+export const Message = {
+  SOMETHING_WENT_WRONG: "Something went wrong",
+  DUPLICATE_VALUE: "A record with this value already exists",
+  JWT_SECRET_REQUIRED: "JWT_SECRET is required",
+  AUTHENTICATION_REQUIRED: "Authentication required",
+  INVALID_OR_EXPIRED_TOKEN: "Invalid or expired token",
+  ADMIN_ACCESS_REQUIRED: "Admin access required",
+  ADMIN_ACCOUNT_REQUIRED: "This account does not have admin access.",
+  LOGIN_FAILED: "Login failed",
+  FORBIDDEN: "Forbidden",
+  IMAGE_FILES_ONLY: "Only image files are allowed",
+  MEMBER_DETAILS_REQUIRED:
+    "Nick, phone and a password of at least 6 characters are required",
+  MEMBER_IDENTITY_IN_USE: "Nick or phone is already in use",
+  INVALID_CREDENTIALS: "Invalid nick or password",
+  MEMBER_BLOCKED: "Member is blocked",
+  MEMBER_NOT_FOUND: "Member not found",
+  ORDER_DETAILS_REQUIRED: "Items and shipping address are required",
+  INVALID_SUPPLEMENT_ID: "Invalid supplement ID",
+  ORDER_NOT_FOUND: "Order not found",
+  INVALID_ORDER_STATUS: "Invalid order status",
+  INVALID_MEMBER_STATUS: "Invalid member status",
+  SUPPLEMENT_NOT_FOUND: "Supplement not found",
+  REVIEW_DETAILS_REQUIRED:
+    "Supplement, integer rating from 1 to 5, and comment are required",
+  REVIEW_ALREADY_EXISTS: "You already reviewed this supplement",
+  ROUTE_NOT_FOUND: (method: string, path: string) =>
+    `Route ${method} ${path} not found`,
+  INVALID_QUANTITY_OR_STOCK: (supplementId: string) =>
+    `Invalid quantity or insufficient stock for ${supplementId}`,
+  STOCK_CHANGED: (supplementName: string) =>
+    `Stock changed for ${supplementName}; please retry`,
+} as const;
 
 export default class AppError extends Error {
-  constructor(public code: HttpCode, message: string) {
+  constructor(
+    public code: HttpCode,
+    message: string,
+  ) {
     super(message);
     this.name = "AppError";
   }

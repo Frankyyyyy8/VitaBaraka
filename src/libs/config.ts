@@ -1,5 +1,6 @@
 /** Shared non-secret configuration; environment variables remain the source of secrets. */
 import dotenv from "dotenv";
+import { Message } from "./Errors";
 
 dotenv.config();
 
@@ -15,5 +16,5 @@ export const config = {
 };
 
 export function validateConfig(): void {
-  if (!config.jwtSecret) throw new Error("JWT_SECRET is required");
+  if (!config.jwtSecret) throw new Error(Message.JWT_SECRET_REQUIRED);
 }

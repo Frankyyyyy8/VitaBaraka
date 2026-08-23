@@ -2,13 +2,13 @@
 import mongoose from "mongoose";
 import ReviewModel from "../schema/Review.model";
 import SupplementModel from "../schema/Supplement.model";
-import AppError, { HttpCode } from "../libs/Errors";
+import AppError, { HttpCode, Message } from "../libs/Errors";
 
 class ReviewService {
   async create(member: string, supplement: string, rating: number, comment: string) {
     // Ratings must be whole numbers from one to five and comments cannot be blank.
     if (!mongoose.isValidObjectId(supplement) || !Number.isInteger(rating) || rating < 1 || rating > 5 || !comment?.trim())
-      throw new AppError(HttpCode.BAD_REQUEST, "Supplement, integer rating from 1 to 5, and comment are required");
+      throw new AppError(HttpCode.BAD_REQUEST, Message.REVIEW_DETAILS_REQUIRED);
     try {
       const review = await ReviewModel.create({ member, supplement, rating, comment });
       // Keep the supplement's summary fields synchronized for fast catalog queries.
@@ -16,7 +16,7 @@ class ReviewService {
       return review.populate("member", "memberNick memberImage");
     } catch (error) {
       // A compound unique index allows one review per member/product pair.
-      if ((error as { code?: number }).code === 11000) throw new AppError(HttpCode.CONFLICT, "You already reviewed this supplement");
+      if ((error as { code?: number }).code === 11000) throw new AppError(HttpCode.CONFLICT, Message.REVIEW_ALREADY_EXISTS);
       throw error;
     }
   }

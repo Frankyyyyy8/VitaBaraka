@@ -8,6 +8,7 @@ import MemberModel from "../schema/Member.model";
 import OrderModel from "../schema/Order.model";
 import ReviewModel from "../schema/Review.model";
 import SupplementModel from "../schema/Supplement.model";
+import AppError, { HttpCode, Message } from "../libs/Errors";
 
 /** All admin database/business operations live here to preserve controller → service → schema. */
 export default class AdminService {
@@ -59,7 +60,7 @@ export default class AdminService {
   }
 
   public updateOrderStatus(id: string, status: string) {
-    if (!Object.values(OrderStatus).includes(status as OrderStatus)) throw new Error("Invalid order status");
+    if (!Object.values(OrderStatus).includes(status as OrderStatus)) throw new AppError(HttpCode.BAD_REQUEST, Message.INVALID_ORDER_STATUS);
     return OrderModel.findByIdAndUpdate(id, { status }, { runValidators: true });
   }
 
@@ -71,7 +72,7 @@ export default class AdminService {
   }
 
   public updateMemberStatus(id: string, status: string) {
-    if (!Object.values(MemberStatus).includes(status as MemberStatus)) throw new Error("Invalid member status");
+    if (!Object.values(MemberStatus).includes(status as MemberStatus)) throw new AppError(HttpCode.BAD_REQUEST, Message.INVALID_MEMBER_STATUS);
     return MemberModel.findByIdAndUpdate(id, { memberStatus: status }, { runValidators: true });
   }
 
