@@ -4,6 +4,7 @@ import SupplementModel from "../schema/Supplement.model";
 import CategoryModel from "../schema/Category.model";
 import AppError, { HttpCode, Message } from "../libs/Errors";
 import { SupplementStatus } from "../libs/enums/supplement.enum";
+import SupplementLikeModel from "../schema/SupplementLike.model";
 
 interface Inquiry { page?: string; limit?: string; search?: string; category?: string; minPrice?: string; maxPrice?: string; halal?: string; sort?: string }
 
@@ -32,13 +33,34 @@ class SupplementService {
     return { items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } };
   }
 
-  async getSupplement(id: string) {
+  async getSupplement(id: string, memberId?: string) {
     // Validate IDs to return a helpful 400 rather than a Mongoose cast error.
     if (!Types.ObjectId.isValid(id)) throw new AppError(HttpCode.BAD_REQUEST, Message.INVALID_SUPPLEMENT_ID);
     // Increment views and return the updated document in one database operation.
     const item = await SupplementModel.findOneAndUpdate({ _id: id, status: SupplementStatus.ACTIVE }, { $inc: { views: 1 } }, { new: true }).populate("category", "name");
     if (!item) throw new AppError(HttpCode.NOT_FOUND, Message.SUPPLEMENT_NOT_FOUND);
-    return item;
+    const liked = memberId
+      ? Boolean(await SupplementLikeModel.exists({ supplement: id, member: memberId }))
+      : false;
+    return { ...item.toObject(), liked };
+  }
+  async setLike(id: string, memberId: string, liked: boolean) {
+    if (!Types.ObjectId.isValid(id)) throw new AppError(HttpCode.BAD_REQUEST, Message.INVALID_SUPPLEMENT_ID);
+    if (!await SupplementModel.exists({ _id: id, status: SupplementStatus.ACTIVE }))
+      throw new AppError(HttpCode.NOT_FOUND, Message.SUPPLEMENT_NOT_FOUND);
+    if (liked) {
+      await SupplementLikeModel.updateOne(
+        { supplement: id, member: memberId },
+        { $setOnInsert: { supplement: id, member: memberId } },
+        { upsert: true },
+      );
+    } else {
+      await SupplementLikeModel.deleteOne({ supplement: id, member: memberId });
+    }
+    // Recounting makes the cached counter self-healing after retries or concurrency.
+    const likes = await SupplementLikeModel.countDocuments({ supplement: id });
+    await SupplementModel.updateOne({ _id: id }, { $set: { likes } });
+    return { liked, likes };
   }
   async create(input: Record<string, unknown>) { return SupplementModel.create(input); }
   async update(id: string, input: Record<string, unknown>) {

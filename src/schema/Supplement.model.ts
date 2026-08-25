@@ -23,7 +23,9 @@ const supplementSchema = new Schema({
   benefits: { type: [String], default: [] }, warnings: { type: [String], default: [] },
   halalCertified: { type: Boolean, default: false }, certifications: { type: [String], default: [] },
   nutrition: { type: nutritionSchema }, rating: { type: Number, default: 0, min: 0, max: 5 },
-  reviewCount: { type: Number, default: 0, min: 0 }, views: { type: Number, default: 0, min: 0 },
+  reviewCount: { type: Number, default: 0, min: 0 },
+  likes: { type: Number, default: 0, min: 0 },
+  views: { type: Number, default: 0, min: 0 },
 }, { timestamps: true, versionKey: false });
 
 // Text search supports catalog queries; compound uniqueness avoids duplicate products.

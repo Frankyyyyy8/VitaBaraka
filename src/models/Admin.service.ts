@@ -6,12 +6,14 @@ import type { AdminListInquiry, SupplementAdminInput } from "../libs/types/admin
 import CategoryModel from "../schema/Category.model";
 import MemberModel from "../schema/Member.model";
 import OrderModel from "../schema/Order.model";
+import OrderService from "./Order.service";
 import ReviewModel from "../schema/Review.model";
 import SupplementModel from "../schema/Supplement.model";
 import AppError, { HttpCode, Message } from "../libs/Errors";
 
 /** All admin database/business operations live here to preserve controller → service → schema. */
 export default class AdminService {
+  private readonly orderService = new OrderService();
   public async getDashboard() {
     const monthStart = new Date();
     monthStart.setDate(1);
@@ -55,13 +57,15 @@ export default class AdminService {
   public deactivateSupplement(id: string) { return SupplementModel.findByIdAndUpdate(id, { status: SupplementStatus.INACTIVE }); }
 
   public getOrders(inquiry: AdminListInquiry) {
-    const condition = inquiry.status ? { status: inquiry.status } : {};
+    // Admin sees operational records even when a member removed one from personal history.
+    const condition: Record<string, unknown> = {};
+    if (inquiry.status) condition.status = inquiry.status;
     return OrderModel.find(condition).populate("member", "memberNick memberPhone").sort({ createdAt: -1 });
   }
 
   public updateOrderStatus(id: string, status: string) {
-    if (!Object.values(OrderStatus).includes(status as OrderStatus)) throw new AppError(HttpCode.BAD_REQUEST, Message.INVALID_ORDER_STATUS);
-    return OrderModel.findByIdAndUpdate(id, { status }, { runValidators: true });
+    // Delegate to OrderService so the EJS interface cannot bypass lifecycle rules.
+    return this.orderService.updateStatus(id, status as OrderStatus);
   }
 
   public getMembers(inquiry: AdminListInquiry) {

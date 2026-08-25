@@ -9,15 +9,20 @@ import AuthService from "../models/Auth.service";
 import MemberService, { ProfileInput } from "../models/Member.service";
 import { Message } from "../libs/Errors";
 import { removeUploadedMemberImage } from "../libs/utils/uploader";
+import ArticleService from "../models/Article.service";
+import { ContentStatus } from "../libs/enums/content.enum";
 
 class AdminController {
+  private readonly adminCookieName = "adminAccessToken";
   private readonly adminService = new AdminService();
   private readonly memberService = new MemberService();
   private readonly authService = new AuthService();
+  private readonly articleService = new ArticleService();
   private readonly cookieOptions = {
     httpOnly: true,
     secure: config.nodeEnv === "production",
     sameSite: "lax" as const,
+    path: "/admin",
     maxAge: 7 * 24 * 3600 * 1000,
   };
   private readonly profileNotices: Record<string, string> = {
@@ -32,17 +37,17 @@ class AdminController {
     try {
       const member = await this.memberService.login(req.body.memberNick, req.body.memberPassword);
       if (member.memberType !== MemberType.ADMIN) return res.status(403).render("admin/login", { error: Message.ADMIN_ACCOUNT_REQUIRED });
-      return res.cookie("accessToken", this.authService.createToken(member as never), this.cookieOptions).redirect("/admin/dashboard");
+      return res.cookie(this.adminCookieName, this.authService.createToken(member as never), this.cookieOptions).redirect("/admin/dashboard");
     } catch (error) {
       return res.status(401).render("admin/login", { error: error instanceof Error ? error.message : Message.LOGIN_FAILED });
     }
   };
 
-  public logout = (_req: Request, res: Response) => res.clearCookie("accessToken", this.cookieOptions).redirect("/admin/login");
+  public logout = (_req: Request, res: Response) => res.clearCookie(this.adminCookieName, this.cookieOptions).redirect("/admin/login");
 
   public verifyAdmin = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const tokenMember = this.authService.checkAuth(req.cookies?.accessToken || "");
+      const tokenMember = this.authService.checkAuth(req.cookies?.[this.adminCookieName] || "");
       const member = await this.memberService.getMemberDetail(tokenMember._id);
       if (member.memberType !== MemberType.ADMIN) throw new Error(Message.FORBIDDEN);
       // Use the current database record so profile changes appear without a new JWT.
@@ -80,7 +85,7 @@ class AdminController {
         await removeUploadedMemberImage(current.memberImage);
       // Refresh the JWT because nickname is included in its minimal identity payload.
       res.cookie(
-        "accessToken",
+        this.adminCookieName,
         this.authService.createToken(updated as never),
         this.cookieOptions,
       );
@@ -173,6 +178,27 @@ class AdminController {
   public categories = async (_req: Request, res: Response, next: NextFunction) => { try { res.render("admin/categories", { page: "categories", categories: await this.adminService.getCategories() }); } catch (error) { next(error); } };
   public createCategory = async (req: Request, res: Response, next: NextFunction) => { try { await this.adminService.createCategory(req.body); res.redirect("/admin/categories"); } catch (error) { next(error); } };
   public toggleCategory = async (req: Request, res: Response, next: NextFunction) => { try { await this.adminService.toggleCategory(req.params.id, req.body.active === "true"); res.redirect("/admin/categories"); } catch (error) { next(error); } };
+
+  public articles = async (req: Request, res: Response, next: NextFunction) => {
+    try { res.render("admin/articles", { page: "articles", articles: await this.articleService.listAdmin(req.query), query: req.query }); } catch (error) { next(error); }
+  };
+  public articleForm = async (req: Request, res: Response, next: NextFunction) => {
+    try { res.render("admin/article-form", { page: "articles", article: await this.articleService.getAdmin(req.params.id), statuses: Object.values(ContentStatus) }); } catch (error) { next(error); }
+  };
+  private articleInput(req: Request) {
+    return {
+      title: req.body.title, slug: req.body.slug, excerpt: req.body.excerpt,
+      content: req.body.content, category: req.body.category,
+      tags: String(req.body.tags || "").split(",").map((tag) => tag.trim()).filter(Boolean),
+      featured: req.body.featured === "on",
+      status: req.body.status || ContentStatus.DRAFT,
+      publishedAt: req.body.publishedAt || undefined,
+      ...(req.file ? { coverImage: `/uploads/articles/${req.file.filename}` } : {}),
+    };
+  }
+  public createArticle = async (req: Request, res: Response, next: NextFunction) => { try { await this.articleService.create(this.articleInput(req)); res.redirect("/admin/articles"); } catch (error) { next(error); } };
+  public updateArticle = async (req: Request, res: Response, next: NextFunction) => { try { await this.articleService.update(req.params.id, this.articleInput(req)); res.redirect("/admin/articles"); } catch (error) { next(error); } };
+  public archiveArticle = async (req: Request, res: Response, next: NextFunction) => { try { await this.articleService.archive(req.params.id); res.redirect("/admin/articles"); } catch (error) { next(error); } };
 }
 
 export default new AdminController();

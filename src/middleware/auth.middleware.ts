@@ -7,16 +7,38 @@ import { MemberType } from "../libs/enums/member.enum";
 
 const authService = new AuthService();
 
+/**
+ * SPA requests send the current local-session token in Authorization. Prefer it
+ * over a possibly older browser cookie so switching accounts cannot attribute
+ * an order to the previous member. Cookie-only clients remain supported.
+ */
+const requestToken = (req: ExtendedRequest) => {
+  const headerToken = req.headers.authorization?.startsWith("Bearer ")
+    ? req.headers.authorization.slice(7)
+    : undefined;
+  return headerToken || req.cookies?.accessToken;
+};
+
+/** Public product reads may identify a member without requiring authentication. */
+export function optionalAuth(
+  req: ExtendedRequest,
+  _res: Response,
+  next: NextFunction,
+): void {
+  const token = requestToken(req);
+  if (token) {
+    try { req.member = authService.checkAuth(token); } catch { /* Guests still receive public data. */ }
+  }
+  next();
+}
+
 export function verifyAuth(
   req: ExtendedRequest,
   _res: Response,
   next: NextFunction,
 ): void {
   try {
-    const headerToken = req.headers.authorization?.startsWith("Bearer ")
-      ? req.headers.authorization.slice(7)
-      : undefined;
-    const token = req.cookies?.accessToken || headerToken;
+    const token = requestToken(req);
     if (!token)
       throw new AppError(
         HttpCode.UNAUTHORIZED,

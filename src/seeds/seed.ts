@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { config } from "../libs/config";
 import CategoryModel from "../schema/Category.model";
 import SupplementModel from "../schema/Supplement.model";
+import ArticleModel from "../schema/Article.model";
 
 const categoryDescriptions: Record<string, string> = {
   Protein: "Protein powders for daily nutrition and training.", Vitamins: "Essential vitamin supplements.",
@@ -36,7 +37,16 @@ async function seed(): Promise<void> {
     const imageName = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
     await SupplementModel.findOneAndUpdate({ name, brand }, { name, brand, category: ids.get(category), price, stock, halalCertified, ingredients, description, images: [`/uploads/supplements/demo/${imageName}.png`], servingSize: "1 serving", servingsPerContainer: 30, benefits: ["Supports a balanced nutrition routine"], warnings: ["Consult a healthcare professional before use"], certifications: halalCertified ? ["Halal"] : [], status: "ACTIVE" }, { upsert: true, new: true, runValidators: true });
   }
-  console.info(`Seeded ${categories.length} categories and ${products.length} supplements.`);
+  const dayFromNow = (days: number, hour: number) => {
+    const date = new Date(); date.setDate(date.getDate() + days); date.setHours(hour, 0, 0, 0); return date;
+  };
+  const articles = [
+    { title: "How to read a supplement label without feeling overwhelmed", slug: "how-to-read-a-supplement-label", category: "Nutrition basics", tags: ["labels","ingredients","servings"], excerpt: "A calm, practical framework for understanding servings, ingredient lists, and the information that deserves your attention.", content: "Start with the serving size. Every amount on the panel depends on it, so compare the suggested serving with how you actually plan to use the product.\n\nNext, read the ingredient list from beginning to end. Look for the active ingredient, its form, and any additional ingredients included for flavor, texture, or manufacturing. A longer list is not automatically worse, but every ingredient should have a clear purpose.\n\nFinally, separate useful facts from marketing language. Certifications, transparent quantities, and clear warnings are more informative than broad promises. When a product or ingredient may interact with your health needs, ask a qualified professional.", featured: true, status: "PUBLISHED", publishedAt: new Date(), readingMinutes: 2 },
+    { title: "A simple way to build a consistent wellness routine", slug: "build-a-consistent-wellness-routine", category: "Daily routines", tags: ["habits","routine","consistency"], excerpt: "Why a small routine you can repeat is usually more valuable than a complicated plan you abandon.", content: "Consistency becomes easier when a routine has a clear purpose and a reliable cue. Begin with one behavior that fits naturally beside something you already do, such as breakfast or preparing for bed.\n\nKeep the first version intentionally small. You can review it after several weeks and decide whether anything genuinely needs to change. Adding several products or habits at once makes it difficult to understand what is useful.\n\nA responsible routine also includes periodic review. Needs, schedules, and professional guidance can change, so consistency should support awareness rather than automatic behavior.", featured: false, status: "PUBLISHED", publishedAt: dayFromNow(-5, 9), readingMinutes: 2 },
+    { title: "Protein, recovery, and realistic expectations", slug: "protein-recovery-realistic-expectations", category: "Active living", tags: ["protein","recovery","training"], excerpt: "A straightforward look at where protein supplements can fit within food, training, rest, and recovery.", content: "Protein supports normal tissue maintenance and recovery, but a supplement is only one convenient way to reach an overall nutrition target. Food preferences, training demands, and the rest of your diet still matter.\n\nChoose a format that you tolerate and will realistically use. Check the serving amount, ingredient list, and any allergens. More is not automatically better, and a product should not replace varied meals without a specific reason.\n\nRecovery also depends on sleep, total energy intake, hydration, and an appropriate training plan. Treat protein as one useful tool inside that larger picture.", featured: false, status: "PUBLISHED", publishedAt: dayFromNow(-12, 9), readingMinutes: 2 },
+  ];
+  for (const article of articles) await ArticleModel.findOneAndUpdate({ slug: article.slug }, article, { upsert: true, new: true, runValidators: true });
+  console.info(`Seeded ${categories.length} categories, ${products.length} supplements, and ${articles.length} articles.`);
   await mongoose.disconnect();
 }
 seed().catch((error) => { console.error(error); process.exit(1); });

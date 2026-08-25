@@ -40,13 +40,13 @@ app.use(
   "/admin-vendor/sweetalert2",
   express.static(path.resolve("node_modules/sweetalert2/dist")),
 );
-// EJS renders the server-side admin pages, similar to the Burak backend.
+// EJS keeps administrative workflows server-rendered and independent from the SPA.
 app.set("views", path.resolve("src/views"));
 app.set("view engine", "ejs");
 app.get("/api/health", (_req, res) =>
   res.json({ status: "ok", name: "VitaBaraka API" }),
 );
-// Top-level routers preserve the Burak split between JSON API and SSR administration.
+// Separate mounts give the REST API and admin studio distinct URL boundaries.
 app.use("/api", router);
 app.use("/admin", routerAdmin);
 // Unknown-route and error middleware must be registered after valid routes.

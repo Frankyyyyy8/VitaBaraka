@@ -10,6 +10,41 @@
   --line: #e1e7e2;
   --white: #fff;
 }
+
+/* Journal content management uses a polished editorial card language. */
+.content-overview { margin-bottom: 20px; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 25px; }
+.content-summary { display: flex; align-items: baseline; gap: 10px; }
+.content-summary strong { color: var(--green); font: 500 28px "DM Serif Display"; }
+.content-summary span { color: var(--muted); font-size: 12px; }
+.content-overview .filters { margin: 0; }
+.content-admin-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.content-admin-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 12px 30px rgba(22,67,48,.06); }
+.content-cover { height: 145px; padding: 13px; display: flex; align-items: flex-start; justify-content: space-between; background: radial-gradient(circle at 75% 25%,rgba(211,173,91,.28),transparent 24%),linear-gradient(145deg,#194d38,#103425); background-size: cover; background-position: center; }
+.content-cover.has-image { box-shadow: inset 0 0 0 999px rgba(10,36,26,.28); }
+.content-cover b { padding: 6px 9px; border-radius: 999px; color: #2e4d3e; background: #f0dca7; font-size: 9px; text-transform: uppercase; }
+.content-card-body { padding: 20px; }
+.content-card-body h2 { min-height: 54px; margin: 6px 0 8px; color: var(--green); font: 500 21px/1.25 "DM Serif Display"; }
+.content-card-body p { min-height: 58px; margin: 0 0 14px; overflow: hidden; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.content-facts { display: grid; gap: 6px; color: #64746b; font-size: 10px; }
+.content-card-actions { padding: 13px 20px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); background: #fafbf9; }
+.content-card-actions a, .content-card-actions button { color: var(--green); font-size: 11px; font-weight: 750; text-decoration: none; }
+.content-card-actions button { color: #98514e; border: 0; background: none; cursor: pointer; }
+.articles-admin-grid .article-cover { background: radial-gradient(circle at 22% 25%,rgba(211,173,91,.25),transparent 22%),linear-gradient(135deg,#ede5d2,#dbe7de); }
+.empty-admin { grid-column: 1/-1; padding: 60px; text-align: center; }
+.empty-admin strong { color: var(--green); font: 500 24px "DM Serif Display"; }
+.section-title { margin-bottom: 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.section-title > div { display: flex; align-items: center; gap: 10px; }
+.section-title h2 { margin: 0; }
+.section-title > small { color: var(--muted); }
+.step { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--green); font-size: 9px; font-weight: 800; }
+.article-body-input { min-height: 420px; font: 14px/1.75 Inter,sans-serif; }
+
+@media (max-width: 1100px) { .content-admin-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 720px) {
+  .content-overview { align-items: stretch; flex-direction: column; }
+  .content-admin-grid { grid-template-columns: 1fr; }
+  .section-title { align-items: flex-start; flex-direction: column; }
+}
 * {
   box-sizing: border-box;
 }

@@ -26,7 +26,7 @@ export async function removeUploadedMemberImage(imagePath?: string) {
 }
 
 export default function uploader(
-  folder: "members" | "supplements",
+  folder: "members" | "supplements" | "articles",
   options: UploadOptions = {},
 ) {
   const destination = path.resolve("uploads", folder);

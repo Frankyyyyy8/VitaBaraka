@@ -65,7 +65,7 @@ All client endpoints are namespaced under `/api`.
 | Authentication | Sign up, sign in, sign out, and profile management |
 | Supplements | Browse, search, filter, sort, paginate, create, update, and deactivate |
 | Categories | Browse and administer product groupings |
-| Orders | Checkout, order history, fulfillment, and status management |
+| Orders | Secure server-priced checkout, order history, fulfillment, cancellation, and stock restoration |
 | Reviews | Product feedback and administrator moderation |
 | Members | Profile access and administrator member controls |
 
@@ -91,9 +91,21 @@ src/
 └── router-admin.ts Admin studio composition
 ```
 
+## Engineering decisions
+
+- **Server-authoritative checkout:** the API reloads product prices and stock instead of trusting totals submitted by the browser.
+- **Order snapshots:** item names, images, quantities, and prices are preserved so historical orders do not change when the catalog changes.
+- **Independent admin session:** administrators use a scoped HTTP-only cookie, separate from customer authentication.
+- **Reversible catalog removal:** supplements are deactivated rather than permanently deleted, preserving order and review relationships.
+- **Thin controllers:** request handling stays separate from domain rules and database operations, making each layer easier to reason about.
+
+## Portfolio scope
+
+This repository implements the application layer and a local development workflow. Cash on delivery is the currently supported checkout method; card and wallet payments remain disabled until a regionally available provider can be integrated. Automated test coverage and hosted deployment are the main planned production-hardening steps.
+
 ## Admin studio
 
-The protected admin interface provides catalog editing, category management, inventory visibility, order fulfillment, member controls, review moderation, and dashboard analytics. Administrator accounts are not exposed through public signup; promote a trusted seeded or existing member directly in MongoDB.
+The protected admin interface provides catalog editing, category management, inventory visibility, order fulfillment, member controls, review moderation, journal publishing, and dashboard analytics. Administrator accounts are intentionally not exposed through public signup; promote a trusted existing member directly in MongoDB.
 
 ## Security notes
 

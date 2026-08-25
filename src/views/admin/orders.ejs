@@ -1,7 +1,8 @@
 <%- include('includes/header',{page}) %>
+<%# This view renders order data only; validated lifecycle changes live in OrderService. %>
 <div class="page-head"><div><span class="kicker">FULFILLMENT</span><h1>Orders</h1><p>Review purchases and keep customers informed.</p></div></div>
 <div class="panel"><div class="table-wrap"><table>
-  <thead><tr><th>Order</th><th>Member</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th></tr></thead>
+  <thead><tr><th>Order</th><th>Member</th><th>Items</th><th>Total</th><th>Date</th><th>Fulfillment</th></tr></thead>
   <tbody>
     <% orders.forEach(order=>{ %>
       <tr>
@@ -11,7 +12,9 @@
         <td>$<%= order.totalPrice.toFixed(2) %></td>
         <td><%= new Date(order.createdAt).toLocaleDateString() %></td>
         <td>
-          <form
+          <%# Expose only the next valid action instead of every enum value. %>
+          <% const nextStatus = order.status === 'PENDING' ? 'CONFIRMED' : order.status === 'CONFIRMED' ? 'SHIPPED' : order.status === 'SHIPPED' ? 'DELIVERED' : null; %>
+          <% if (nextStatus) { %><form
             class="inline-form"
             action="/admin/orders/<%= order.id %>/status"
             method="post"
@@ -21,9 +24,10 @@
             data-confirm-button="Update status"
           >
             <select name="status" data-confirm-change onchange="this.form.requestSubmit()">
-              <% statuses.forEach(s=>{ %><option <%= order.status===s?'selected':'' %>><%= s %></option><% }) %>
+              <option selected disabled><%= order.status %></option>
+              <option value="<%= nextStatus %>">Mark <%= nextStatus.toLowerCase() %></option>
             </select>
-          </form>
+          </form><% } else { %><span class="status status-<%= order.status.toLowerCase() %>"><%= order.status %></span><% } %>
         </td>
       </tr>
     <% }) %>

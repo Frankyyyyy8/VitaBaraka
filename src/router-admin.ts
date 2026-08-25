@@ -52,5 +52,11 @@ routerAdmin.post("/reviews/:id/delete", adminController.deleteReview);
 routerAdmin.get("/categories", adminController.categories);
 routerAdmin.post("/categories", adminController.createCategory);
 routerAdmin.post("/categories/:id/toggle", adminController.toggleCategory);
+routerAdmin.get("/articles", adminController.articles);
+routerAdmin.get("/articles/new", adminController.articleForm);
+routerAdmin.get("/articles/:id/edit", adminController.articleForm);
+routerAdmin.post("/articles", uploader("articles", { maxFiles: 1 }).single("coverImage"), adminController.createArticle);
+routerAdmin.post("/articles/:id", uploader("articles", { maxFiles: 1 }).single("coverImage"), adminController.updateArticle);
+routerAdmin.post("/articles/:id/archive", adminController.archiveArticle);
 
 export default routerAdmin;
